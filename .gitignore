@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/dados/adubo.db
+backend/logs/
+frontend/node_modules/

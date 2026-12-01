@@ -1,0 +1,194 @@
+{
+  "precos": {
+    "preco_milho_saca": 59.87,
+    "preco_ureia_tonelada": 3000.0,
+    "teor_n_ureia": 0.45
+  },
+  "validacao": [
+    {
+      "id": "veloso2006_varzea",
+      "concavidade": "côncava",
+      "tipo_otimo": "interior",
+      "dose_otima": 147.3682370160075,
+      "lucro_otimo": 9330.668519255494,
+      "dose_met": 180.4104846686449,
+      "produtividade_met": 10445.897035113749,
+      "publicado": {
+        "dose_max_produtividade": 180,
+        "produtividade_maxima": 10446
+      }
+    },
+    {
+      "id": "brasil2010_paragominas",
+      "concavidade": "linear",
+      "tipo_otimo": "fronteira",
+      "dose_otima": 120,
+      "lucro_otimo": 7303.204933333326,
+      "dose_met": null,
+      "produtividade_met": null,
+      "publicado": {
+        "dose_max_produtividade": 120,
+        "produtividade_maxima": 8180
+      }
+    },
+    {
+      "id": "veloso2016_belterra",
+      "concavidade": "linear",
+      "tipo_otimo": "fronteira",
+      "dose_otima": 180,
+      "lucro_otimo": 4564.012759523806,
+      "dose_met": null,
+      "produtividade_met": null,
+      "publicado": {
+        "dose_max_produtividade": 180,
+        "produtividade_maxima": 5875.3
+      }
+    }
+  ],
+  "sensibilidade": {
+    "derivadas": {
+      "Nstar": 147.36823701600747,
+      "dNstar_dPn": -4.9563371478956135,
+      "dNstar_dPm": 33.113994641026316,
+      "elasticidade_Pn": -0.2242155319334403,
+      "elasticidade_Pm": 0.2242155319334403,
+      "latex": {
+        "Nstar": "\\frac{P_{m} b - P_{n}}{2 P_{m} c}",
+        "dNstar_dPn": "- \\frac{1}{2 P_{m} c}",
+        "dNstar_dPm": "\\frac{P_{n}}{2 P_{m}^{2} c}"
+      }
+    },
+    "cenarios": [
+      {
+        "alvo": "ureia",
+        "variacao_pct": -30,
+        "preco_milho_saca": 59.87,
+        "preco_ureia_tonelada": 2100.0,
+        "relacao_preco": 4.676799732754302,
+        "dose_otima": 157.2809113117987,
+        "lucro_otimo": 9635.3176675833,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "milho",
+        "variacao_pct": -30,
+        "preco_milho_saca": 41.909,
+        "preco_ureia_tonelada": 3000.0,
+        "relacao_preco": 9.54448925051898,
+        "dose_otima": 133.20727373630575,
+        "lucro_otimo": 6250.892452726533,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "ureia",
+        "variacao_pct": -20,
+        "preco_milho_saca": 59.87,
+        "preco_ureia_tonelada": 2400.0,
+        "relacao_preco": 5.34491398029063,
+        "dose_otima": 153.97668654653498,
+        "lucro_otimo": 9531.56513496385,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "milho",
+        "variacao_pct": -20,
+        "preco_milho_saca": 47.896,
+        "preco_ureia_tonelada": 3000.0,
+        "relacao_preco": 8.351428094204108,
+        "dose_otima": 139.10767510284813,
+        "lucro_otimo": 7273.55087399183,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "ureia",
+        "variacao_pct": -10,
+        "preco_milho_saca": 59.87,
+        "preco_ureia_tonelada": 2700.0,
+        "relacao_preco": 6.013028227826959,
+        "dose_otima": 150.6724617812712,
+        "lucro_otimo": 9430.015418854593,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "milho",
+        "variacao_pct": -10,
+        "preco_milho_saca": 53.882999999999996,
+        "preco_ureia_tonelada": 3000.0,
+        "relacao_preco": 7.423491639292541,
+        "dose_otima": 143.69687616571443,
+        "lucro_otimo": 8300.579962936034,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "base",
+        "variacao_pct": 0,
+        "preco_milho_saca": 59.87,
+        "preco_ureia_tonelada": 3000.0,
+        "relacao_preco": 6.681142475363287,
+        "dose_otima": 147.3682370160075,
+        "lucro_otimo": 9330.668519255494,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "ureia",
+        "variacao_pct": 10,
+        "preco_milho_saca": 59.87,
+        "preco_ureia_tonelada": 3300.0000000000005,
+        "relacao_preco": 7.349256722899617,
+        "dose_otima": 144.06401225074373,
+        "lucro_otimo": 9233.524436166572,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "milho",
+        "variacao_pct": 10,
+        "preco_milho_saca": 65.857,
+        "preco_ureia_tonelada": 3000.0,
+        "relacao_preco": 6.073765886693897,
+        "dose_otima": 150.37207771170182,
+        "lucro_otimo": 10362.982142756951,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "ureia",
+        "variacao_pct": 20,
+        "preco_milho_saca": 59.87,
+        "preco_ureia_tonelada": 3600.0,
+        "relacao_preco": 8.017370970435945,
+        "dose_otima": 140.75978748548,
+        "lucro_otimo": 9138.58316958784,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "milho",
+        "variacao_pct": 20,
+        "preco_milho_saca": 71.844,
+        "preco_ureia_tonelada": 3000.0,
+        "relacao_preco": 5.567618729469406,
+        "dose_otima": 152.87527829144707,
+        "lucro_otimo": 11396.964566644892,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "ureia",
+        "variacao_pct": 30,
+        "preco_milho_saca": 59.87,
+        "preco_ureia_tonelada": 3900.0,
+        "relacao_preco": 8.685485217972273,
+        "dose_otima": 137.45556272021625,
+        "lucro_otimo": 9045.844719519271,
+        "tipo_otimo": "interior"
+      },
+      {
+        "alvo": "milho",
+        "variacao_pct": 30,
+        "preco_milho_saca": 77.831,
+        "preco_ureia_tonelada": 3000.0,
+        "relacao_preco": 5.139340365664067,
+        "dose_otima": 154.99337108969306,
+        "lucro_otimo": 12432.230683137841,
+        "tipo_otimo": "interior"
+      }
+    ]
+  }
+}

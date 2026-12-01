@@ -1,0 +1,667 @@
+/* ============================================================== Dose Certa
+   Direção visual: caderno de campo + cálculo. Fundo em papel milimetrado
+   frio, tinta verde-mata, e o amarelo do milho reservado para UMA coisa:
+   a dose ótima (número, marcador na régua e ponto no gráfico).
+   ========================================================================= */
+:root {
+  --mata: #14261b;        /* tinta principal e fundo do destaque */
+  --folha: #1e5b3a;       /* ações e linhas do gráfico */
+  --folha-clara: #e2ebe3;
+  --milho: #f2c230;       /* só para a dose ótima */
+  --milho-claro: #fbf0c9;
+  --terra: #8a4f2a;       /* produção / MET */
+  --fundo: #e9ede6;
+  --papel: #fafbf8;
+  --linha: #d3dbd1;
+  --linha-suave: #e7ece5;
+  --sutil: #56635a;
+  --erro: #a8231b;
+  --erro-fundo: #fbe9e7;
+
+  --f-titulo: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Public Sans Variable", "Segoe UI", system-ui, sans-serif;
+
+  /* curvas de movimento (Emil Kowalski) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  font-family: var(--f-texto);
+  color: var(--mata);
+  line-height: 1.5;
+  font-feature-settings: "tnum" 1;
+  background-color: var(--fundo);
+  /* papel milimetrado: grade de 8 px com linha mais forte a cada 40 px */
+  background-image:
+    linear-gradient(rgba(30, 91, 58, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 91, 58, 0.07) 1px, transparent 1px),
+    linear-gradient(rgba(30, 91, 58, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 91, 58, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+h1, h2, h3 { margin: 0; line-height: 1.2; font-family: var(--f-titulo); font-weight: 650; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+p { margin: 0.35rem 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2.5px solid var(--folha); outline-offset: 2px; border-radius: 6px; }
+
+.app { max-width: 1320px; margin: 0 auto; padding: 28px 28px 56px; display: flex; flex-direction: column; gap: 22px; }
+.sutil { color: var(--sutil); font-size: 0.88rem; }
+.positivo { color: var(--folha); }
+
+/* ------------------------------------------------------------ cabeçalho */
+.cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 20px; position: relative; }
+.marca { display: flex; align-items: center; gap: 14px; }
+.marca svg { width: 46px; height: 46px; flex: none; }
+.marca svg circle { fill: var(--mata); }
+.marca svg path { fill: var(--milho); }
+.marca h1 { font-size: 1.85rem; font-weight: 750; letter-spacing: -0.02em; font-stretch: 90%; }
+.marca p { margin: 0; color: var(--sutil); font-size: 0.92rem; }
+
+.persona { position: relative; }
+.persona summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  padding: 6px 16px 6px 6px; border-radius: 999px; background: var(--papel); border: 1px solid var(--linha);
+  transition: border-color 150ms ease;
+}
+.persona summary::-webkit-details-marker { display: none; }
+.persona summary > span:last-child { display: flex; flex-direction: column; line-height: 1.25; font-size: 0.88rem; }
+.persona summary small { color: var(--sutil); font-size: 0.78rem; }
+.persona-avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: var(--mata); color: var(--milho);
+  display: grid; place-items: center; font-family: var(--f-titulo); font-weight: 800;
+}
+.persona-corpo {
+  position: absolute; right: 0; top: calc(100% + 10px); width: 390px; z-index: 10;
+  background: var(--papel); border: 1px solid var(--linha); border-radius: 14px; padding: 16px 18px;
+  box-shadow: 0 18px 40px -12px rgba(20, 38, 27, 0.28); font-size: 0.9rem;
+  transform-origin: top right; /* abre a partir do botão */
+}
+.persona[open] .persona-corpo { animation: pop 180ms var(--ease-out); }
+.metricas { list-style: none; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--linha-suave); display: grid; gap: 5px; color: var(--sutil); }
+.metricas li::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--milho); margin-right: 9px; vertical-align: 1px; }
+
+/* --------------------------------------------------------------- layout */
+.layout { display: grid; grid-template-columns: 360px 1fr; gap: 26px; align-items: start; }
+.coluna-resultado { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.aba-conteudo { display: flex; flex-direction: column; gap: 16px; animation: fade 160ms var(--ease-out); }
+.painel { background: var(--papel); border: 1px solid var(--linha); border-radius: 16px; padding: 24px 26px; }
+
+.abas-principais { position: relative; display: flex; gap: 6px; border-bottom: 1px solid var(--linha); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.abas-principais button {
+  border: 0; background: none; padding: 10px 14px 12px; color: var(--sutil); cursor: pointer; white-space: nowrap;
+  font-size: 0.93rem; display: flex; align-items: center; gap: 7px; transition: color 150ms ease;
+}
+.abas-principais button.ativa { color: var(--mata); font-weight: 650; }
+.abas-principais button:disabled { opacity: 0.4; cursor: not-allowed; }
+/* indicador único que desliza entre as abas (base de 100 px, escalada em X) */
+.abas-indicador {
+  position: absolute; left: 0; bottom: 0; width: 100px; height: 3px; border-radius: 3px 3px 0 0;
+  background: var(--folha); transform-origin: left center; pointer-events: none;
+}
+.abas-indicador.animar { transition: transform 260ms var(--ease-in-out); }
+.contador { background: var(--folha-clara); color: var(--folha); font-size: 0.74rem; padding: 0 7px; border-radius: 999px; font-weight: 700; }
+
+.vazio { min-height: 360px; display: grid; place-content: center; justify-items: center; text-align: center; color: var(--sutil); gap: 2px; }
+.vazio-ilustra { width: 132px; margin-bottom: 14px; overflow: visible; }
+.vazio-ilustra path { fill: none; stroke: var(--folha); stroke-width: 3; stroke-linecap: round; opacity: 0.55; }
+.vazio-ilustra line { stroke: var(--mata); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: 0.5; }
+.vazio-ilustra circle { fill: var(--milho); stroke: var(--mata); stroke-width: 2; }
+
+/* ----------------------------------------------------------- formulário */
+/* --entre: espaço entre as etapas · --dentro: espaço entre os itens de uma etapa
+   (os valores mudam com a altura da janela no bloco "tela de notebook", mais abaixo) */
+.formulario {
+  --entre: 18px; --dentro: 12px;
+  display: flex; flex-direction: column; gap: var(--entre); position: sticky; top: 16px; padding: 22px 24px;
+}
+.form-grupo { display: flex; flex-direction: column; gap: var(--dentro); min-width: 0; }
+/* a linha tracejada fica no meio do espaço entre duas etapas */
+.form-grupo + .form-grupo { border-top: 1px dashed var(--linha); padding-top: var(--entre); }
+.formulario h2 { display: flex; align-items: center; gap: 10px; font-size: 1.02rem; }
+.etapa {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--mata); color: var(--papel);
+  display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; flex: none;
+}
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 0.87rem; min-width: 0; }
+.campo-rotulo { font-weight: 600; display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+.campo-rotulo em { font-style: normal; font-weight: 400; color: var(--sutil); font-size: 0.78rem; }
+.campo input, .campo select, .campo textarea {
+  font: inherit; padding: 9px 11px; border: 1px solid var(--linha); border-radius: 10px; background: #fff; color: var(--mata);
+  transition: border-color 150ms ease, box-shadow 150ms ease; width: 100%; min-width: 0;
+}
+.campo textarea { font-family: ui-monospace, Consolas, monospace; font-size: 0.84rem; resize: vertical; }
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--folha); box-shadow: 0 0 0 3px rgba(30, 91, 58, 0.16); }
+.campo-erro input, .campo-erro textarea { border-color: var(--erro); background: var(--erro-fundo); }
+.campo-msg { color: var(--erro); font-size: 0.78rem; font-weight: 600; animation: fade 160ms var(--ease-out); }
+
+/* ícone "i" e o balão da dica (componente Dica.jsx).
+   O balão é fixo na tela e posicionado por JS, então nunca é cortado por painel nem pela borda.
+   Entrada: 125 ms, crescendo a partir do ícone (transform-origin vem do JS). */
+.info {
+  display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; flex: none;
+  background: var(--folha-clara); color: var(--folha); font-size: 0.68rem; font-weight: 700; font-style: normal; cursor: help;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.info[aria-expanded="true"] { background: var(--folha); color: var(--papel); }
+.dica {
+  position: fixed; z-index: 50; width: max-content; max-width: min(250px, calc(100vw - 16px));
+  background: var(--mata); color: var(--papel); font-weight: 400; font-size: 0.8rem; line-height: 1.4;
+  padding: 7px 11px; border-radius: 8px; pointer-events: none; text-wrap: pretty;
+  box-shadow: 0 10px 24px -10px rgba(20, 38, 27, 0.55);
+  animation: dica-entrar 125ms var(--ease-out);
+}
+.dica-instantanea { animation: none; } /* dicas seguidas abrem na hora */
+@keyframes dica-entrar { from { opacity: 0; transform: scale(0.97); } }
+
+.grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.grade3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+/* Cada campo ocupa 3 linhas da grade (rótulo, entrada, mensagem) via subgrid. */
+.grade2, .grade3 { align-items: start; }
+.grade2 > .campo, .grade3 > .campo { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 4px; }
+.grade2 > .campo > .campo-rotulo, .grade3 > .campo > .campo-rotulo { align-self: end; }
+.formula-mini { margin: 0; font-family: "Cambria Math", Cambria, serif; font-style: italic; color: var(--sutil); font-size: 0.95rem; text-align: center; }
+
+/* escolha do caso: cartões com a forma da curva (Casos.jsx) */
+.casos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.caso {
+  display: flex; align-items: center; gap: 8px; min-width: 0; text-align: left; cursor: pointer;
+  padding: var(--caso-pad, 8px) 9px; border: 1px solid var(--linha); border-radius: 12px; background: #fff; color: var(--mata);
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out);
+}
+.caso:active { transform: scale(0.97); }
+.caso[aria-checked="true"] {
+  border-color: var(--folha); background: #f2f7f2;
+  box-shadow: inset 0 0 0 1px var(--folha);
+}
+.caso-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.caso-txt strong { font-size: 0.82rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caso-txt small { font-size: 0.72rem; color: var(--sutil); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caso-mini { flex: none; width: 38px; height: 26px; overflow: visible; }
+.caso-base { stroke: var(--linha); stroke-width: 1; }
+.caso-linha { fill: none; stroke: #9aa79d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 150ms ease; }
+.caso-linha.medidos { stroke-width: 1.4; }
+.caso-linha.tracejada { stroke-dasharray: 3 3; }
+.caso-ponto { fill: #fff; stroke: #9aa79d; stroke-width: 1.3; transition: stroke 150ms ease; }
+.caso-topo { fill: var(--milho); stroke: var(--mata); stroke-width: 1.2; }
+.caso-mais { stroke: var(--folha); stroke-width: 1.8; stroke-linecap: round; }
+.caso[aria-checked="true"] .caso-linha { stroke: var(--folha); }
+.caso[aria-checked="true"] .caso-ponto { stroke: var(--folha); }
+.limpar {
+  margin-left: auto; border: 0; background: none; cursor: pointer; padding: 2px 4px; border-radius: 6px;
+  font-family: var(--f-texto); font-size: 0.8rem; font-weight: 600; color: var(--sutil);
+  transition: color 150ms ease, transform 160ms var(--ease-out);
+}
+.limpar:active { transform: scale(0.97); }
+
+/* pontos medidos de um caso publicado, em etiquetas */
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li {
+  background: #fff; border: 1px solid var(--linha); border-radius: 999px; padding: 3px 10px;
+  font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--sutil);
+}
+.chips b { font-weight: 650; color: var(--mata); }
+
+/* controle segmentado com trilho deslizante */
+.seg {
+  position: relative; display: grid; grid-template-columns: repeat(var(--n, 2), 1fr);
+  background: #e4e9e2; border-radius: 11px; padding: 3px; isolation: isolate;
+}
+.seg-trilho {
+  position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n, 2)); z-index: -1;
+  background: #fff; border-radius: 8px; box-shadow: 0 1px 2px rgba(20, 38, 27, 0.12), 0 2px 6px rgba(20, 38, 27, 0.06);
+  transition: transform 220ms var(--ease-in-out);
+}
+.seg button {
+  border: 0; background: transparent; font-size: 0.84rem; padding: 7px 10px; border-radius: 8px; cursor: pointer;
+  color: var(--sutil); transition: color 150ms ease, transform 160ms var(--ease-out);
+}
+.seg button.ativa { color: var(--mata); font-weight: 650; }
+/* versão pequena, dentro da linha do rótulo */
+.seg.seg-mini { margin-left: auto; padding: 2px; border-radius: 8px; font-weight: 400; }
+.seg.seg-mini .seg-trilho { top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n, 2)); border-radius: 6px; }
+.seg.seg-mini button { padding: 2px 8px; font-size: 0.72rem; border-radius: 6px; }
+
+.avancado summary { cursor: pointer; font-size: 0.86rem; color: var(--folha); font-weight: 600; }
+.avancado[open] summary { margin-bottom: 8px; }
+.avancado[open] > :not(summary) { animation: fade 160ms var(--ease-out); }
+.avancado .campo { margin-top: 8px; }
+
+.btn-principal {
+  margin-top: 6px; font-weight: 700; font-size: 1rem; padding: 13px; border: 0; border-radius: 12px;
+  background: var(--mata); color: var(--papel); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.btn-principal:disabled { opacity: 0.75; cursor: progress; }
+.giro { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(250, 251, 248, 0.35); border-top-color: var(--milho); animation: girar 700ms linear infinite; }
+.btn-sec {
+  font-size: 0.84rem; padding: 7px 13px; border: 1px solid var(--linha); border-radius: 9px; background: #fff;
+  color: var(--mata); text-decoration: none; cursor: pointer; white-space: nowrap; display: inline-block;
+  transition: border-color 150ms ease, transform 160ms var(--ease-out);
+}
+.link { border: 0; background: none; color: var(--folha); cursor: pointer; font-size: 0.86rem; padding: 0 4px; font-weight: 600; transition: transform 160ms var(--ease-out); }
+.link.perigo { color: var(--erro); }
+
+/* feedback de toque: o botão "afunda" um pouco ao ser pressionado */
+.btn-principal:active:not(:disabled), .btn-sec:active, .seg button:active, .link:active, .link-claro:active { transform: scale(0.97); }
+
+/* ----------------------------------------------- recomendação (destaque) */
+.recomendacao { display: flex; flex-direction: column; gap: 12px; }
+.rec-heroi {
+  background: var(--mata); color: #dfe8e1; border-radius: 22px; padding: 26px 30px 22px;
+  position: relative; overflow: hidden;
+}
+.rec-topo { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.rec-titulo { font-size: 1rem; font-weight: 600; color: #b9c8bd; font-family: var(--f-texto); }
+.selo { font-size: 0.76rem; font-weight: 650; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+.selo.interior { background: rgba(242, 194, 48, 0.14); color: var(--milho); }
+.selo.fronteira { background: rgba(232, 164, 120, 0.16); color: #f0b38a; }
+
+.dose-grande { display: flex; align-items: flex-end; gap: 16px; margin: 6px 0 4px; }
+.dose-valor {
+  display: inline-block; font-family: var(--f-titulo); font-weight: 750; font-stretch: 78%;
+  font-size: clamp(4.5rem, 9vw, 7.25rem); line-height: 0.86; letter-spacing: -0.035em; color: var(--milho);
+  animation: trocar 240ms var(--ease-out);
+}
+.dose-unidade { font-size: 1.02rem; line-height: 1.3; color: #c3d0c6; padding-bottom: 8px; }
+.dose-pratica { color: #dfe8e1; font-size: 0.98rem; margin-top: 10px; }
+.dose-pratica strong { color: #fff; }
+
+/* régua de doses */
+.regua { margin-top: 30px; }
+.regua-trilho { position: relative; height: 34px; }
+.regua-trilho::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 4px;
+  background: repeating-linear-gradient(90deg, rgba(223, 232, 225, 0.35) 0 1px, transparent 1px 10%), rgba(223, 232, 225, 0.14);
+}
+.regua-faixa {
+  position: absolute; left: 0; top: 50%; width: 100%; height: 12px; margin-top: -6px; border-radius: 6px;
+  background: rgba(242, 194, 48, 0.28); transform-origin: left center;
+  transition: transform 450ms var(--ease-in-out);
+}
+/* cada marcador é uma camada da largura do trilho, deslocada em % do próprio trilho */
+.regua-pos { position: absolute; inset: 0; pointer-events: none; transition: transform 450ms var(--ease-in-out); }
+.rm { position: absolute; left: 0; top: 50%; transform: translate(-50%, -50%); display: block; }
+.rm i { position: absolute; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 0.72rem; white-space: nowrap; }
+.rm-otimo { width: 22px; height: 22px; border-radius: 50%; background: var(--milho); box-shadow: 0 0 0 4px var(--mata), 0 0 0 5px rgba(242, 194, 48, 0.55); }
+.rm-ref { width: 2px; height: 22px; background: #c3d0c6; border-radius: 2px; }
+.rm-ref i { bottom: calc(100% + 2px); color: #c3d0c6; }
+.rm-met { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #e8a478; background: var(--mata); }
+.rm-met i { top: calc(100% + 3px); color: #e8a478; }
+.regua-escala { display: flex; justify-content: space-between; font-size: 0.75rem; color: #9fb2a5; margin-top: 12px; }
+
+.rec-rodape { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(223, 232, 225, 0.14); }
+.faixa { margin: 0; font-size: 0.86rem; color: #c3d0c6; display: flex; align-items: center; gap: 10px; max-width: 62ch; }
+.faixa strong { color: #fff; }
+.faixa-amostra { flex: none; width: 22px; height: 10px; border-radius: 5px; background: rgba(242, 194, 48, 0.4); }
+.link-claro {
+  border: 1px solid rgba(223, 232, 225, 0.3); background: transparent; color: #fff; cursor: pointer; white-space: nowrap;
+  padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+
+.kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin: 0;
+  background: var(--papel); border: 1px solid var(--linha); border-radius: 16px; padding: 16px 6px; gap: 14px 0;
+}
+.kpis.duas { grid-template-columns: 1fr 1fr; }
+.kpi { display: flex; flex-direction: column; gap: 2px; padding: 0 18px; border-left: 1px solid var(--linha-suave); margin: 0; }
+.kpi:first-child { border-left: 0; }
+.kpi dt { font-size: 0.78rem; color: var(--sutil); }
+.kpi dd { margin: 0; font-family: var(--f-titulo); font-size: 1.3rem; font-weight: 650; letter-spacing: -0.01em; animation: fade 200ms var(--ease-out); }
+.kpi small { font-size: 0.76rem; color: var(--sutil); }
+
+.avisos { font-size: 0.86rem; background: var(--papel); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 14px; }
+.avisos summary { cursor: pointer; color: var(--terra); font-weight: 600; }
+.avisos ul { margin: 8px 0 2px; padding: 10px 12px 10px 28px; background: var(--milho-claro); border-radius: 8px; color: #5b4310; }
+.avisos[open] ul { animation: fade 160ms var(--ease-out); }
+
+/* entrada orquestrada quando chega um resultado novo (uma vez, não a cada troca de aba) */
+.revelar .rec-heroi { animation: subir 420ms var(--ease-out) both; }
+.revelar .regua-trilho { animation: abrir-regua 520ms var(--ease-in-out) 140ms backwards; } /* sem recorte depois que termina */
+.revelar .kpi { animation: subir 320ms var(--ease-out) both; }
+.revelar .kpi:nth-child(1) { animation-delay: 120ms; }
+.revelar .kpi:nth-child(2) { animation-delay: 170ms; }
+.revelar .kpi:nth-child(3) { animation-delay: 210ms; }
+.revelar .kpi:nth-child(4) { animation-delay: 240ms; }
+
+/* --------------------------------------------------------------- gráfico */
+.grafico-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.grafico .seg { width: 240px; }
+.grafico svg { width: 100%; height: auto; display: block; cursor: crosshair; overflow: visible; }
+.grafico .grade { stroke: var(--linha-suave); }
+.grafico .eixo-y { font-size: 11px; fill: var(--sutil); text-anchor: end; }
+.grafico .eixo-x { font-size: 11px; fill: var(--sutil); text-anchor: middle; }
+.grafico .eixo-titulo { font-size: 12px; fill: var(--sutil); text-anchor: middle; }
+.grafico .linha { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.grafico .linha.lucro { stroke: var(--folha); }
+.grafico .linha.produtividade { stroke: var(--terra); }
+.grafico .obs { fill: var(--papel); stroke: var(--terra); stroke-width: 2; }
+.grafico circle.m-otimo { fill: var(--milho); stroke: var(--mata); stroke-width: 2.5; }
+.grafico circle.m-met { fill: var(--papel); stroke: var(--terra); stroke-width: 2.5; }
+.grafico .guia { stroke-dasharray: 4 4; stroke-width: 1.5; }
+.grafico .guia.m-otimo { stroke: var(--mata); }
+.grafico .guia.m-met { stroke: var(--terra); }
+.grafico .m-ref { stroke: #9aa69c; stroke-dasharray: 2 4; }
+.grafico .rotulo-ref { font-size: 11px; fill: var(--sutil); }
+.grafico .hover line { stroke: rgba(20, 38, 27, 0.25); }
+.grafico .hover circle { fill: var(--mata); }
+/* a curva se desenha da esquerda para a direita; os marcadores aparecem quando ela chega */
+.grafico svg.desenhar .linha { stroke-dasharray: 1; animation: tracar 700ms var(--ease-in-out) both; }
+.grafico svg.desenhar .marcador { animation: pop 220ms var(--ease-out) 560ms both; transform-box: fill-box; transform-origin: center bottom; }
+.legenda { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.82rem; color: var(--sutil); margin-top: 6px; align-items: center; }
+.legenda .sw { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.legenda .sw.m-otimo { background: var(--milho); border: 2px solid var(--mata); }
+.legenda .sw.m-met { background: var(--papel); border: 2px solid var(--terra); }
+.legenda .sw.obs { background: var(--papel); border: 2px solid var(--terra); }
+.legenda .hover-info { margin-left: auto; }
+
+/* ------------------------------------------------- como foi escolhida */
+.como-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+.como-topo h2 { font-size: 1.35rem; }
+.passos { list-style: none; padding: 0; margin: 0; border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; background: #fff; }
+.passo { border-top: 1px solid var(--linha-suave); }
+.passo:first-child { border-top: 0; }
+.passo-cabeca {
+  width: 100%; display: grid; grid-template-columns: 28px auto 1fr 16px; align-items: center; gap: 12px;
+  padding: 14px 18px; background: #fff; border: 0; cursor: pointer; text-align: left; color: var(--mata);
+  transition: background-color 150ms ease;
+}
+.passo-n {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--folha-clara); color: var(--folha);
+  display: grid; place-items: center; font-weight: 700; font-size: 0.82rem;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.passo.aberto .passo-n { background: var(--mata); color: var(--milho); }
+.passo-titulo { font-weight: 650; font-size: 0.94rem; }
+.passo-resumo { color: var(--sutil); font-size: 0.85rem; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.passo-seta { color: var(--sutil); font-size: 1.25rem; transition: transform 220ms var(--ease-out); justify-self: end; }
+.passo.aberto .passo-seta { transform: rotate(90deg); }
+/* sanfona: altura animada pela grade (0fr → 1fr) — o único caso em que animar altura é aceitável */
+.passo-dobra { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms var(--ease-out); }
+.passo.aberto .passo-dobra { grid-template-rows: 1fr; }
+.passo-corpo { overflow: hidden; min-height: 0; opacity: 0; transition: opacity 180ms var(--ease-out); background: var(--papel); }
+.passo.aberto .passo-corpo { opacity: 1; }
+.passo-corpo-in { padding: 8px 22px 20px 58px; font-size: 0.93rem; }
+.tex-bloco { display: block; overflow-x: auto; padding: 2px 0; }
+.tex-bloco .katex-display { margin: 0.4rem 0; text-align: left; }
+.tex-bloco .katex-display > .katex { text-align: left; }
+
+.tabela { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+.tabela th { text-align: left; font-weight: 600; color: var(--sutil); border-bottom: 1px solid var(--linha); padding: 8px 12px; font-size: 0.78rem; }
+.tabela td { padding: 11px 12px; border-bottom: 1px solid var(--linha-suave); transition: background-color 200ms ease; }
+.tabela tr:last-child td { border-bottom: 0; }
+.tabela tr.vencedor td { background: var(--milho-claro); font-weight: 650; }
+.tabela .acoes { text-align: right; white-space: nowrap; }
+.tag { margin-left: 6px; font-size: 0.68rem; background: var(--milho-claro); color: var(--terra); border-radius: 4px; padding: 1px 5px; font-weight: 600; }
+
+/* --------------------------------------------------------- sensibilidade */
+.sens { display: flex; flex-direction: column; gap: 22px; }
+.formula-destaque { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #fff; border: 1px solid var(--linha); border-radius: 12px; padding: 12px 16px; font-size: 1.05rem; }
+.formula-destaque .sutil { font-size: 0.8rem; }
+.sens .kpis { background: #fff; }
+.sens-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.sens-cab .seg { width: 190px; }
+.col-barra { width: 42%; position: relative; }
+td.col-barra { padding-top: 7px; padding-bottom: 7px; }
+/* largura da barra via scaleX: ao trocar ureia ↔ milho as barras crescem/encolhem sem recalcular layout */
+.barra {
+  display: block; width: 100%; height: 6px; border-radius: 6px; background: var(--folha); opacity: 0.35; margin-bottom: 4px;
+  transform-origin: left center; transition: transform 260ms var(--ease-in-out);
+}
+tr.vencedor .barra { background: var(--milho); opacity: 1; }
+.barra-valor { font-size: 0.85rem; }
+
+/* ------------------------------------------------------------- histórico */
+.hist-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.hist-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* --------------------------------------------------------------- alertas */
+.alerta { position: relative; border-radius: 12px; padding: 12px 42px 12px 16px; font-size: 0.9rem; animation: descer 240ms var(--ease-out); }
+.alerta ul { margin: 6px 0 0; padding-left: 18px; }
+.alerta.erro { background: var(--erro-fundo); color: var(--erro); border: 1px solid #f0c3be; }
+.alerta.ok { background: var(--folha-clara); color: var(--folha); border: 1px solid #c3d6c6; }
+.fechar { position: absolute; top: 6px; right: 10px; border: 0; background: none; font-size: 1.3rem; cursor: pointer; color: inherit; }
+
+/* ------------------------------------------------- hover só com mouse */
+@media (hover: hover) and (pointer: fine) {
+  .persona summary:hover { border-color: var(--folha); }
+  .abas-principais button:hover:not(:disabled) { color: var(--mata); }
+  .seg button:hover:not(.ativa) { color: var(--mata); }
+  .btn-principal:hover:not(:disabled) { background: var(--folha); }
+  .btn-sec:hover { border-color: var(--folha); }
+  .link:hover { text-decoration: underline; }
+  .link-claro:hover { background: rgba(223, 232, 225, 0.1); }
+  .passo-cabeca:hover { background: var(--papel); }
+  .info:hover { background: var(--folha); color: var(--papel); }
+  .caso:hover:not([aria-checked="true"]) { border-color: #a9bcad; }
+  .caso:hover .caso-linha { stroke: var(--folha); }
+  .limpar:hover { color: var(--erro); }
+}
+
+/* ------------------------------------------------------------- keyframes */
+@keyframes fade { from { opacity: 0; } }
+@keyframes subir { from { opacity: 0; transform: translateY(10px); } }
+@keyframes descer { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes trocar { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.96); } }
+@keyframes tracar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes abrir-regua { from { clip-path: inset(-30px 100% -30px 0); } to { clip-path: inset(-30px 0 -30px 0); } }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* Movimento reduzido: sem deslocamentos, só transições de opacidade. */
+@media (prefers-reduced-motion: reduce) {
+  .revelar .rec-heroi, .revelar .kpi, .dose-valor, .alerta, .persona[open] .persona-corpo,
+  .grafico svg.desenhar .marcador, .dica { animation-name: fade; }
+  .revelar .regua-trilho, .grafico svg.desenhar .linha { animation: none; }
+  .regua-pos, .regua-faixa, .abas-indicador.animar, .seg-trilho, .barra, .passo-seta { transition: none; }
+  .passo-dobra { transition: none; }
+  .btn-principal:active:not(:disabled), .btn-sec:active, .seg button:active, .link:active, .link-claro:active,
+  .caso:active, .limpar:active { transform: none; }
+  .giro { animation-duration: 1.6s; }
+}
+
+/* --------------------------------------------------------------- telas pequenas */
+@media (max-width: 960px) {
+  .app { padding: 20px 16px 40px; }
+  .layout { grid-template-columns: 1fr; }
+  .formulario { position: static; }
+  .cabecalho { flex-direction: column; align-items: flex-start; }
+  .persona-corpo { left: 0; right: auto; width: min(390px, 90vw); transform-origin: top left; }
+  .rec-heroi { padding: 22px 20px 18px; }
+  .rec-rodape { flex-direction: column; align-items: flex-start; }
+  .kpi { padding: 0 12px; }
+  .passo-cabeca { grid-template-columns: 28px 1fr 16px; }
+  .passo-resumo { grid-column: 2; grid-row: 2; text-align: left; }
+  .passo-corpo-in { padding-left: 20px; }
+  .grafico-topo { flex-wrap: wrap; }
+}
+
+
+/* ===================================================== tudo numa tela só
+   Destaque em duas colunas, gráfico que ocupa o espaço restante e números
+   numa coluna lateral. Em telas largas a página inteira cabe na janela:
+   só o formulário (se a janela for baixa) e as abas longas rolam por dentro. */
+.recomendacao { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto minmax(0, 1fr); gap: 14px; }
+.rec-heroi {
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(240px, 0.8fr) 1.2fr;
+  gap: 10px 40px; align-items: center; padding: 20px 26px 18px;
+}
+.rec-titulo { margin-bottom: 2px; }
+.dose-grande { margin: 2px 0 0; }
+.dose-valor { font-size: clamp(3.6rem, 6vw, 5.4rem); }
+.dose-unidade { padding-bottom: 6px; }
+.dose-pratica { font-size: 0.92rem; margin-top: 8px; line-height: 1.45; }
+.heroi-regua .rec-topo { justify-content: flex-end; gap: 10px; }
+.heroi-regua .regua { margin-top: 18px; }
+.heroi-regua .faixa { margin-top: 14px; }
+.rec-grafico { min-width: 0; min-height: 0; display: flex; }
+.rec-grafico > .grafico { flex: 1; min-width: 0; }
+.grafico { display: flex; flex-direction: column; padding: 16px 20px 12px; }
+.grafico-area { position: relative; flex: 1; min-height: 220px; }
+.grafico svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rec-lateral { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+.rec-lateral .kpis { grid-template-columns: 1fr; padding: 2px 18px; gap: 0; }
+.rec-lateral .kpi { border-left: 0; border-top: 1px solid var(--linha-suave); padding: 10px 0; gap: 0; }
+.rec-lateral .kpi dd { font-size: 1.14rem; }
+.rec-lateral .kpi:first-child { border-top: 0; }
+.campo-rotulo { flex-wrap: nowrap; white-space: nowrap; min-width: 0; }
+.campo-rotulo em { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.campo-rotulo .info { flex: none; }
+
+/* ------------------------------------------ tela de notebook (≥ 961 px)
+   A página inteira cabe na janela. O espaçamento acompanha a ALTURA da janela
+   (clamp com vh): numa tela de 1366×768 fica compacto, numa de 1920×1080 respira.
+   Os painéis ocupam a altura toda, então não sobra faixa em branco embaixo. */
+@media (min-width: 961px) {
+  .app {
+    height: 100vh; height: 100dvh; overflow: hidden;
+    padding: clamp(10px, 3vh - 8px, 24px) 28px clamp(10px, 3.4vh - 9px, 28px); gap: clamp(8px, 2.6vh - 6px, 20px);
+  }
+  .cabecalho { flex: none; }
+  .marca svg { width: 40px; height: 40px; }
+  .marca h1 { font-size: 1.6rem; }
+  .persona summary { padding-top: 4px; padding-bottom: 4px; }
+  .persona-avatar { width: 30px; height: 30px; }
+  .layout { flex: 1; min-height: 0; align-items: stretch; grid-template-columns: 380px minmax(0, 1fr); gap: 24px; }
+
+  /* formulário: ocupa a coluna inteira; o espaço extra vai entre as etapas
+     e o botão fica no pé. Só rola por dentro se a janela for baixa demais. */
+  /* fórmulas "inclinadas" (Xvh − Ypx): ficam no mínimo numa janela de ~650 px
+     e chegam ao máximo por volta de 1000 px de altura */
+  .formulario {
+    --entre: clamp(10px, 4.4vh - 17px, 34px); --dentro: clamp(6px, 2vh - 6.5px, 15px);
+    position: relative; top: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
+    padding: clamp(13px, 3vh - 5px, 30px) 24px clamp(12px, 2.6vh - 5px, 26px);
+  }
+  /* a sobra de altura é dividida entre as etapas e centralizada em cada uma:
+     a linha tracejada continua no meio do espaço entre duas etapas */
+  .form-grupo { flex: 1 0 auto; justify-content: center; }
+  .formulario h2 { font-size: 1rem; }
+  .campo { gap: clamp(3px, 0.8vh - 1px, 7px); }
+  .campo-rotulo { line-height: 1.25; }
+  .campo input, .campo select, .campo textarea { padding-block: clamp(5px, 1.7vh - 5.5px, 12px); }
+  .formula-mini { font-size: 0.92rem; line-height: 1.3; }
+  .seg button { padding-block: clamp(4px, 1.2vh - 3px, 10px); }
+  .formulario { --caso-pad: clamp(5px, 1.4vh - 4px, 10px); }
+  .btn-principal {
+    position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding: clamp(10px, 1.9vh - 1px, 16px);
+    box-shadow: 0 14px 0 0 var(--papel), 0 -10px 14px -6px var(--papel);
+  }
+
+  .coluna-resultado { min-height: 0; gap: clamp(10px, 1.6vh, 16px); }
+  .abas-principais { flex: none; }
+  .aba-conteudo { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+  .aba-resultado { overflow: hidden; }
+  .aba-resultado > .recomendacao { flex: 1; min-height: 0; }
+  .aba-resultado > .vazio { flex: 1; }
+
+  /* painel de recomendação: mesma lógica de folga pela altura */
+  .recomendacao { gap: clamp(12px, 1.9vh, 18px); }
+  .rec-heroi { padding: clamp(16px, 2.6vh, 28px) clamp(22px, 2vw, 32px) clamp(14px, 2.3vh, 24px); }
+  .dose-valor { font-size: clamp(3.4rem, 7.4vh, 5.4rem); }
+  .heroi-regua .regua { margin-top: clamp(12px, 2vh, 20px); }
+  .heroi-regua .faixa { margin-top: clamp(10px, 1.6vh, 16px); }
+  .grafico { padding: clamp(14px, 2.2vh, 22px) 22px clamp(12px, 1.8vh, 18px); }
+  .grafico-area { min-height: 150px; }
+  /* a coluna de números ocupa a altura do gráfico, com os números espaçados por igual */
+  .rec-lateral .kpis { padding: 4px 20px; flex: 1 0 auto; align-content: space-evenly; }
+  .rec-lateral .kpi { padding: clamp(8px, 1.7vh, 16px) 0; gap: 1px; }
+  .rec-lateral .kpi dd { font-size: 1.16rem; line-height: 1.25; }
+  .rec-lateral .kpi dt, .rec-lateral .kpi small { font-size: 0.75rem; line-height: 1.35; }
+}
+@media (min-width: 961px) and (max-height: 700px) {
+  .marca p { display: none; } /* em janelas baixas o subtítulo cede espaço */
+}
+
+@media (max-width: 960px) {
+  .recomendacao { grid-template-columns: 1fr; grid-template-rows: none; }
+  /* minmax(0, 1fr): a coluna não cresce além da tela por causa do selo e do botão lado a lado */
+  .rec-heroi { grid-template-columns: minmax(0, 1fr); }
+  .heroi-dose, .heroi-regua { min-width: 0; }
+  .heroi-regua .rec-topo { justify-content: space-between; flex-wrap: wrap; row-gap: 8px; }
+  .grafico-area { min-height: 260px; }
+  .rec-lateral .kpis { grid-template-columns: 1fr 1fr; padding: 6px 16px; gap: 0 16px; }
+  .rec-lateral .kpi:nth-child(2) { border-top: 0; }
+}
+
+/* unidade dentro do campo */
+.campo-entrada {
+  display: flex; align-items: center; background: #fff; border: 1px solid var(--linha); border-radius: 10px;
+  transition: border-color 150ms ease, box-shadow 150ms ease; min-width: 0;
+}
+.campo-entrada:focus-within { border-color: var(--folha); box-shadow: 0 0 0 3px rgba(30, 91, 58, 0.16); }
+.campo .campo-entrada input { border: 0; box-shadow: none; background: transparent; padding-right: 4px; }
+.campo .campo-entrada input:focus { box-shadow: none; }
+.campo-sufixo { flex: none; padding-right: 9px; font-size: 0.76rem; color: var(--sutil); white-space: nowrap; }
+.campo-erro .campo-entrada { border-color: var(--erro); background: var(--erro-fundo); }
+.campo-erro .campo-entrada input { background: transparent; }
+.h2-unidade { font-family: var(--f-texto); font-style: normal; font-weight: 400; font-size: 0.78rem; color: var(--sutil); }
+/* esconde as setinhas dos campos numéricos: ocupam espaço e quase ninguém usa */
+.campo input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.campo input[type="number"]::-webkit-inner-spin-button, .campo input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.app { overflow-x: clip; } /* segurança: nada empurra a página para os lados */
+@media (max-width: 480px) {
+  .grade-precos { grid-template-columns: 1fr 1fr; } /* preços com unidade precisam de mais largura no celular */
+}
+
+.btn-sec.perigo { color: var(--erro); border-color: #ecc7c3; }
+.btn-sec:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) { .btn-sec.perigo:hover:not(:disabled) { border-color: var(--erro); background: var(--erro-fundo); } }
+
+
+/* ============================================================ gráfico v2 */
+.grafico-topo { align-items: flex-start; }
+.grafico-sub { margin: 2px 0 0; font-size: 0.82rem; }
+.grafico .eixo { stroke: var(--linha); }
+.grafico .eixo-titulo { text-anchor: end; font-size: 11px; }
+.grafico .grad-ini.lucro { stop-color: var(--folha); stop-opacity: 0.16; }
+.grafico .grad-ini.produtividade { stop-color: var(--terra); stop-opacity: 0.14; }
+.grafico .grad-fim { stop-color: var(--folha); stop-opacity: 0; }
+.grafico .area-curva { stroke: none; }
+.grafico .faixa-boa rect { fill: var(--milho); opacity: 0.17; }
+.grafico .faixa-boa line { stroke: #c99a10; stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.8; }
+.grafico .faixa-boa text { font-size: 11px; fill: #7a5c06; text-anchor: middle; font-weight: 600; }
+.grafico .pilula text { font-size: 11px; text-anchor: middle; font-weight: 650; }
+.grafico .p-otimo rect { fill: var(--mata); }
+.grafico .p-otimo text { fill: var(--milho); }
+.grafico .p-met rect { fill: var(--papel); stroke: var(--terra); stroke-width: 1.2; }
+.grafico .p-met text { fill: var(--terra); }
+.grafico .p-ref rect { fill: #e4e9e2; }
+.grafico .p-ref text { fill: var(--sutil); }
+.grafico circle.m-ref { fill: #fff; stroke: #7d887e; stroke-width: 2; }
+.grafico .guia.m-ref { stroke: #9aa69c; stroke-dasharray: 2 4; }
+.grafico .ganho line { stroke: var(--folha); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.grafico .ganho text { fill: var(--folha); font-size: 12px; font-weight: 700; text-anchor: end; }
+.grafico .hover line { stroke: rgba(20, 38, 27, 0.3); }
+.grafico .hover circle { fill: var(--mata); stroke: #fff; stroke-width: 2; }
+.legenda .sw.m-ref { background: #fff; border: 2px solid #7d887e; }
+.legenda .sw.faixa { background: rgba(242, 194, 48, 0.35); border: 1px dashed #c99a10; border-radius: 3px; width: 16px; }
+
+/* dica flutuante do mouse (HTML, texto nítido em qualquer tamanho) */
+.dica-grafico {
+  position: absolute; z-index: 3; pointer-events: none; display: flex; flex-direction: column; gap: 1px;
+  background: var(--mata); color: #dfe8e1; border-radius: 10px; padding: 8px 11px; font-size: 0.78rem; line-height: 1.35;
+  box-shadow: 0 10px 24px -8px rgba(20, 38, 27, 0.45); white-space: nowrap;
+  animation: fade 120ms var(--ease-out);
+}
+.dica-grafico.a-direita { transform: translate(14px, -50%); }
+.dica-grafico.a-esquerda { transform: translate(calc(-100% - 14px), -50%); }
+.dica-grafico strong { color: #fff; font-size: 0.84rem; }
+.dica-perda { color: var(--milho); }
+
+/* entrada: faixa e área aparecem junto com o traço da curva */
+.grafico svg.desenhar .faixa-boa { animation: fade 320ms var(--ease-out) 120ms both; }
+.grafico svg.desenhar .area-curva { animation: fade 420ms var(--ease-out) 380ms both; }
+.grafico svg.desenhar .ganho { animation: fade 240ms var(--ease-out) 700ms both; }
+
+.grafico-topo { align-items: center; margin-bottom: 4px; }
+.grafico-topo .seg { flex: none; }
+.legenda { gap: 6px 14px; font-size: 0.78rem; margin-top: 4px; }
+
+/* modo foto (#demo-…-foto): sem animações, para capturas de tela estáveis */
+.sem-animacao *, .sem-animacao *::before, .sem-animacao *::after { animation: none !important; transition: none !important; }

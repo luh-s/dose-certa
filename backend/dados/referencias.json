@@ -1,0 +1,103 @@
+[
+  {
+    "id": "veloso2006_varzea",
+    "titulo": "Curva quadrática publicada — milho em solo de várzea (Piracicaba-SP)",
+    "tipo": "coeficientes",
+    "a": 7155.3,
+    "b": 36.479,
+    "c": 0.1011,
+    "r2_publicado": 0.9895,
+    "dose_min": 0,
+    "dose_max": 200,
+    "doses_testadas": [
+      0,
+      50,
+      100,
+      150,
+      200
+    ],
+    "resultado_publicado": {
+      "dose_max_produtividade": 180,
+      "produtividade_maxima": 10446
+    },
+    "observacao": "Equação publicada na Figura 2 do artigo: y = −0,1011N² + 36,479N + 7155,3 (kg/ha), R² = 0,9895. O artigo reporta máxima produtividade técnica de 10.446 kg/ha com 180 kg/ha de N.",
+    "referencia": "VELOSO, M. E. da C.; DUARTE, S. N.; DOURADO NETO, D.; MIRANDA, J. H.; SILVA, E. C. da; SOUSA, V. F. de. Nitrogênio na cultura do milho cultivada em solo de várzea. In: REUNIÃO BRASILEIRA DE FERTILIDADE DO SOLO E NUTRIÇÃO DE PLANTAS, 27., 2006, Bonito, MS. A busca das raízes: anais. Dourados: Embrapa Agropecuária Oeste, 2006. (Embrapa Agropecuária Oeste. Documentos, 82). 1 CD-ROM.",
+    "url": "https://www.alice.cnptia.embrapa.br/alice/handle/doc/1172774",
+    "cartao": {
+      "titulo": "Piracicaba",
+      "sub": "SP · com pico",
+      "uf": "SP"
+    }
+  },
+  {
+    "id": "brasil2010_paragominas",
+    "titulo": "Resposta linear — Latossolo Amarelo distrófico (Paragominas-PA)",
+    "tipo": "coeficientes",
+    "a": 5024.8,
+    "b": 25.8,
+    "c": 0,
+    "r2_publicado": 0.98,
+    "dose_min": 0,
+    "dose_max": 120,
+    "doses_testadas": [
+      0,
+      30,
+      60,
+      90,
+      120
+    ],
+    "resultado_publicado": {
+      "dose_max_produtividade": 120,
+      "produtividade_maxima": 8180
+    },
+    "observacao": "Equação publicada na Figura 1 em t/ha: y = 5,0248 + 0,0258x (R² = 0,98); convertida para kg/ha (×1000). Resposta linear crescente até a maior dose testada (120 kg/ha). O artigo cita que a recomendação no Pará varia de 80 a 100 kg/ha de N.",
+    "referencia": "BRASIL, E. C.; CRAVO, M. da S.; ASSUNÇÃO, E. A. Doses e épocas de aplicação da adubação nitrogenada sobre a produção de milho cultivado em latossolo amarelo distrófico. In: REUNIÃO BRASILEIRA DE FERTILIDADE DO SOLO E NUTRIÇÃO DE PLANTAS, 29., 2010, Guarapari. Fontes de nutrientes e produção agrícola: modelando o futuro: anais. Viçosa, MG: SBCS, 2010. (FERTBIO 2010).",
+    "url": "https://www.alice.cnptia.embrapa.br/alice/handle/doc/882956",
+    "cartao": {
+      "titulo": "Paragominas",
+      "sub": "PA · reta",
+      "uf": "PA"
+    }
+  },
+  {
+    "id": "veloso2016_belterra",
+    "titulo": "Médias observadas — plantio direto (Belterra-PA, safra 2014/2015)",
+    "tipo": "pontos",
+    "grau": 1,
+    "pontos": [
+      [
+        0,
+        4208.4
+      ],
+      [
+        60,
+        4303.1
+      ],
+      [
+        180,
+        5875.3
+      ]
+    ],
+    "dose_min": 0,
+    "dose_max": 180,
+    "doses_testadas": [
+      0,
+      60,
+      120,
+      180
+    ],
+    "r2_publicado": 0.88,
+    "resultado_publicado": {
+      "dose_max_produtividade": 180,
+      "produtividade_maxima": 5875.3
+    },
+    "observacao": "Médias citadas no texto: N0 = 4.208,4 kg/ha; N60 = 4.303,1 kg/ha; N180 = N60 + 1.572,2 = N0 + 1.666,9 = 5.875,3 kg/ha (as duas contas conferem). A média de 120 kg/ha só aparece em gráfico e não foi usada. O artigo ajustou modelo linear (r² = 0,88).",
+    "referencia": "VELOSO, C. A. C.; SOUZA, F. R. S. de; SILVA, A. R.; CARVALHO, E. J. M.; SILVEIRA FILHO, A. Comportamento do milho em função da densidade populacional e da adubação nitrogenada no Oeste Paraense. In: CONGRESSO NACIONAL DE MILHO E SORGO, 31., 2016, Bento Gonçalves. Milho e sorgo: inovações, mercados e segurança alimentar: anais. Sete Lagoas: Associação Brasileira de Milho e Sorgo, 2016. p. 438-443.",
+    "url": "https://www.alice.cnptia.embrapa.br/alice/handle/doc/1059783",
+    "cartao": {
+      "titulo": "Belterra",
+      "sub": "PA · 3 médias",
+      "uf": "PA"
+    }
+  }
+]
