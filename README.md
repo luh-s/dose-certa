@@ -5,8 +5,6 @@ Sistema full stack que calcula **quanto nitrogênio (N) aplicar no milho para ob
 > Projeto do 2º bimestre de *Resolução Diferencial de Problemas* (Prof. Pedro Girotto), Ciência da Computação, CESUPA.
 >
 > **Autores:** Luan Piedade de Oliveira e João Paulo Oliveira Rodrigues.
->
-> **Entregas:** [relatório em PDF](docs/relatorio.pdf) · [slides em PDF](docs/slides.pdf) · código neste repositório.
 
 ---
 
@@ -137,7 +135,7 @@ Ele imprime:
 2. **A validação com os três experimentos reais** (`backend/dados/referencias.json`): compara a MET calculada com a publicada e calcula o ótimo econômico. Mostra também por que os dados de Belterra-PA não têm máximo interior (o ajuste quadrático sai convexo).
 3. **A tabela de sensibilidade**, com os preços da ureia e do milho variando de −30% a +30%.
 
-Os resultados ficam gravados em `backend/scripts/saida_validacao.json`, para usar no relatório.
+Os resultados ficam gravados em `backend/scripts/saida_validacao.json`, para conferência.
 
 Também dá para experimentar direto num terminal Python:
 ```python
@@ -186,9 +184,6 @@ otimiza-adubo/
 │   │   ├── casos.js         # casos publicados e valores padrão
 │   │   └── components/      # Formulario, Casos, Recomendacao, Grafico, ComoEscolhida, Sensibilidade, Historico, Dica
 │   └── dist/                # build de produção (npm run build)
-├── docs/
-│   ├── relatorio.pdf        # relatório final (10 páginas)
-│   └── slides.pdf           # slides da apresentação
 └── README.md
 ```
 
@@ -243,7 +238,7 @@ Os logs vão para o console e para `backend/logs/app.log` (arquivo rotativo de 1
 - VELOSO, M. E. da C. et al. Nitrogênio na cultura do milho cultivada em solo de várzea. In: REUNIÃO BRASILEIRA DE FERTILIDADE DO SOLO E NUTRIÇÃO DE PLANTAS, 27., 2006, Bonito, MS. *Anais*. Dourados: Embrapa Agropecuária Oeste, 2006. Disponível em: https://www.alice.cnptia.embrapa.br/alice/handle/doc/1172774
 - BRASIL, E. C.; CRAVO, M. da S.; ASSUNÇÃO, E. A. Doses e épocas de aplicação da adubação nitrogenada sobre a produção de milho cultivado em latossolo amarelo distrófico. In: FERTBIO 2010, Guarapari. *Anais*. Viçosa: SBCS, 2010. Disponível em: https://www.alice.cnptia.embrapa.br/alice/handle/doc/882956
 - VELOSO, C. A. C. et al. Comportamento do milho em função da densidade populacional e da adubação nitrogenada no Oeste Paraense. In: CONGRESSO NACIONAL DE MILHO E SORGO, 31., 2016, Bento Gonçalves. *Anais*. Sete Lagoas: ABMS, 2016. p. 438-443. Disponível em: https://www.alice.cnptia.embrapa.br/alice/handle/doc/1059783
-- Preço do milho: Agrolink, cotação de Paragominas-PA (R$ 59,87/sc, 16/11/2026). Preço da ureia: referência ajustável. Veja a discussão no relatório.
+- Preço do milho: Agrolink, cotação de Paragominas-PA (R$ 59,87/sc, 16/11/2026). Preço da ureia: referência ajustável. A aba Sensibilidade mostra quanto a dose muda com ele.
 
 ## 11. Licença
 
