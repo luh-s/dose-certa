@@ -234,7 +234,7 @@ export default function Grafico({ res, revelar }) {
         <span><i className="sw m-otimo" />Dose ótima (N*)</span>
         {met && <span title="Máxima eficiência técnica: a dose de maior produção"><i className="sw m-met" />Maior produção (MET)</span>}
         {ref && <span><i className="sw m-ref" />Dose atual</span>}
-        {faixa && <span title="Doses em que o lucro fica a menos de 1% do máximo"><i className="sw faixa" />Margem segura (perda &lt; 1%)</span>}
+        {faixa && <span title="Doses em que o lucro fica a menos de 1% da receita abaixo do máximo"><i className="sw faixa" />Margem segura (perda &lt; 1%)</span>}
         {serie === "produtividade" && res.ajuste && <span><i className="sw obs" />Dados medidos</span>}
       </div>
     </section>
