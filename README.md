@@ -44,7 +44,7 @@ Sistema full stack que calcula **quanto nitrogênio (N) aplicar no milho para ob
 ## 2. Requisitos
 
 - **Python 3.11+** (testado com 3.13)
-- **Node.js 18+** (testado com 26), necessário só para compilar o front end
+- **Node.js 18+** (testado com 26), necessário só para recompilar o front end depois de alterá-lo
 - Sistemas: Windows, Linux ou macOS
 
 Dependências Python: `fastapi`, `uvicorn`, `sympy`, `pydantic` (`backend/requirements.txt`).
@@ -53,13 +53,13 @@ Front end: `react`, `react-dom`, `katex` e `vite` (`frontend/package.json`).
 
 ## 3. Instalação e execução
 
-**Jeito rápido (Windows):** com o Python instalado, dê dois cliques em `iniciar.bat`. Ele cria o ambiente, instala as dependências na primeira vez e abre o sistema no navegador. Se você recebeu o projeto em `.zip`, o front end já vem compilado em `frontend/dist`, então não precisa do Node.
+**Jeito rápido (Windows):** com o Python instalado, dê dois cliques em `iniciar.bat`. Ele cria o ambiente, instala as dependências na primeira vez e abre o sistema no navegador. O front end já vem compilado em `frontend/dist` (no repositório e no `.zip`), então não precisa do Node.
 
 **Passo a passo (qualquer sistema):**
 
 ```bash
-git clone <url-do-repositorio>
-cd otimiza-adubo
+git clone https://github.com/luh-s/dose-certa.git
+cd dose-certa
 
 # 1) Back end
 python -m venv .venv
@@ -69,7 +69,8 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements.txt -r backend/requirements-dev.txt
 
-# 2) Front end (compila para frontend/dist, que o FastAPI serve)
+# 2) Front end: opcional, só se alterar o código em frontend/src
+#    (compila para frontend/dist, que o FastAPI serve)
 cd frontend
 npm install
 npm run build
